@@ -1,0 +1,48 @@
+# Nombre de réplicas par composant
+replicaCount:
+  api: 3
+  frontend: 2
+
+# Images Docker
+images:
+  api: shekeriev/k8s-api:v1
+  frontend: nginx:alpine
+  redis: redis:7-alpine
+
+# Ressources par composant
+resources:
+  api:
+    requests:
+      memory: "64Mi"
+      cpu: "50m"
+    limits:
+      memory: "128Mi"
+      cpu: "200m"
+  frontend:
+    requests:
+      memory: "32Mi"
+      cpu: "25m"
+    limits:
+      memory: "64Mi"
+      cpu: "100m"
+
+# Configuration Redis
+redis:
+  storage: 1Gi
+  password: BackMarket2024!
+
+# Configuration Ingress
+ingress:
+  enabled: true
+  host: backmarket.local
+  className: nginx
+
+# HPA
+hpa:
+  minReplicas:
+    api: 2
+    frontend: 2
+  maxReplicas:
+    api: 10
+    frontend: 8
+  cpuTarget: 50

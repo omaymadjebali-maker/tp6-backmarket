@@ -1,0 +1,12 @@
+apiVersion: v2
+name: backmarket-price-comparison
+description: Back Market — Service de comparaison de prix
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - backmarket
+  - kubernetes
+  - price-comparison
+maintainers:
+  - name: Lead DevOps Back Market

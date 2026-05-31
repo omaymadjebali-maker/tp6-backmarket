@@ -1,0 +1,76 @@
+# Service API
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-api-service
+  labels:
+    app: {{ .Release.Name }}
+    component: api
+spec:
+  selector:
+    app: {{ .Release.Name }}
+    component: api
+  ports:
+    - port: 5000
+      targetPort: 5000
+      name: http
+---
+# Deployment API
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-api
+  labels:
+    app: {{ .Release.Name }}
+    component: api
+    version: {{ .Chart.AppVersion | quote }}
+spec:
+  replicas: {{ .Values.replicaCount.api }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+      component: api
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+        component: api
+    spec:
+      containers:
+      - name: api
+        image: {{ .Values.images.api }}
+        ports:
+        - containerPort: 5000
+          name: http
+        env:
+        - name: REDIS_HOST
+          value: {{ .Release.Name }}-redis-0.{{ .Release.Name }}-redis-service
+        - name: REDIS_PORT
+          value: "6379"
+        resources:
+          {{- toYaml .Values.resources.api | nindent 10 }}
+        readinessProbe:
+          tcpSocket:
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+---
+# HPA API
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ .Release.Name }}-api-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ .Release.Name }}-api
+  minReplicas: {{ .Values.hpa.minReplicas.api }}
+  maxReplicas: {{ .Values.hpa.maxReplicas.api }}
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: {{ .Values.hpa.cpuTarget }}

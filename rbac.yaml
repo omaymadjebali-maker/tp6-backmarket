@@ -1,0 +1,39 @@
+# ServiceAccount pour le pipeline CI/CD
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backmarket-deployer
+  namespace: backmarket
+---
+# Role — permissions limitées au namespace backmarket
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: backmarket-deployer-role
+  namespace: backmarket
+rules:
+- apiGroups: ["apps"]
+  resources: ["deployments", "statefulsets", "replicasets"]
+  verbs: ["get", "list", "watch", "create", "update", "patch"]
+- apiGroups: [""]
+  resources: ["pods", "services", "configmaps", "endpoints"]
+  verbs: ["get", "list", "watch", "create", "update"]
+- apiGroups: ["autoscaling"]
+  resources: ["horizontalpodautoscalers"]
+  verbs: ["get", "list", "watch"]
+# Note : pas de "delete" et pas d'accès aux Secrets
+---
+# RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backmarket-deployer-binding
+  namespace: backmarket
+subjects:
+- kind: ServiceAccount
+  name: backmarket-deployer
+  namespace: backmarket
+roleRef:
+  kind: Role
+  name: backmarket-deployer-role
+  apiGroup: rbac.authorization.k8s.io
